@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>••••</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #09090b;
+            color: #fafafa;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            touch-action: manipulation;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: radial-gradient(circle at 50% 45%, rgba(244, 63, 94, 0.08), transparent 60%);
+        }
+
+        /* Tela inicial: apenas o campo de escrever */
+        .auth-wrap {
+            width: 100%;
+            max-width: 290px;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pass-box {
+            width: 100%;
+            height: 56px;
+            background: #141418;
+            border: 1px solid #27272f;
+            border-radius: 16px;
+            color: #ffffff;
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 12px;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .pass-box::placeholder {
+            color: #3f3f4a;
+            letter-spacing: 10px;
+        }
+
+        .pass-box:focus {
+            border-color: #f43f5e;
+            background: #18181e;
+            box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.14);
+        }
+
+        .shake {
+            animation: shakeX 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+            border-color: #ef4444 !important;
+        }
+
+        @keyframes shakeX {
+            10%, 90% { transform: translateX(-3px); }
+            20%, 80% { transform: translateX(5px); }
+            30%, 50%, 70% { transform: translateX(-7px); }
+            40%, 60% { transform: translateX(7px); }
+        }
+
+        /* Segunda tela */
+        .stage {
+            position: relative;
+            width: 100%;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            animation: enterScreen 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes enterScreen {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .top-hud {
+            position: fixed;
+            top: max(18px, env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            z-index: 60;
+            pointer-events: none;
+            width: 90%;
+        }
+
+        .no-counter {
+            background: rgba(24, 24, 29, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e4e4e7;
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            opacity: 0;
+            transform: translateY(-6px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .no-counter.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .ole-toast {
+            color: #fb7185;
+            font-size: 1.35rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 4px 24px rgba(244, 63, 94, 0.45);
+            opacity: 0;
+            transform: scale(0.75) translateY(4px);
+            transition: opacity 0.14s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .ole-toast.show {
+            opacity: 1;
+            transform: scale(1.08) translateY(0);
+        }
+
+        .question {
+            font-size: clamp(2.1rem, 8vw, 3.6rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            text-align: center;
+            color: #ffffff;
+            margin-bottom: 42px;
+            max-width: 540px;
+        }
+
+        .question span {
+            color: #fb7185;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            min-height: 58px;
+            position: relative;
+        }
+
+        .btn-sim {
+            height: 54px;
+            padding: 0 36px;
+            border: none;
+            border-radius: 15px;
+            background: #f43f5e;
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 28px rgba(244, 63, 94, 0.32);
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, box-shadow 0.18s ease;
+            z-index: 20;
+            touch-action: manipulation;
+        }
+
+        .btn-sim:hover {
+            background: #e11d48;
+            box-shadow: 0 14px 34px rgba(244, 63, 94, 0.45);
+        }
+
+        .btn-sim:active {
+            transform: scale(0.96);
+        }
+
+        .btn-nao {
+            height: 54px;
+            padding: 0 28px;
+            border: 1px solid #2e2e38;
+            border-radius: 15px;
+            background: #16161c;
+            color: #a1a1aa;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 30;
+            touch-action: manipulation;
+            transition: opacity 0.12s ease, transform 0.14s ease, background 0.15s ease, color 0.15s ease;
+        }
+
+        .btn-nao:hover {
+            background: #1e1e26;
+            color: #ffffff;
+        }
+
+        .yay-screen {
+            text-align: center;
+            z-index: 25;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            animation: popYay 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .yay-emoji {
+            font-size: clamp(3rem, 12vw, 5rem);
+            line-height: 1;
+        }
+
+        .yay-title {
+            font-size: clamp(2.1rem, 8.5vw, 4.2rem);
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            word-break: break-word;
+            text-shadow: 0 0 36px rgba(244, 63, 94, 0.5);
+        }
+
+        @keyframes popYay {
+            from { opacity: 0; transform: scale(0.75); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        #overlay-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100dvh;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-wrap" id="auth-wrap">
+        <input
+            type="password"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            class="pass-box"
+            id="pass-input"
+            placeholder="••••"
+            maxlength="12"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-label="Codigo"
+        >
+    </div>
+
+    <script>
+        (() => {
+            document.addEventListener('contextmenu', e => e.preventDefault());
+            document.addEventListener('keydown', e => {
+                if (
+                    e.key === 'F12' ||
+                    (e.ctrlKey && e.shiftKey && ['I', 'J', 'C', 'K'].includes(e.key.toUpperCase())) ||
+                    (e.ctrlKey && ['U', 'S'].includes(e.key.toUpperCase()))
+                ) {
+                    e.preventDefault();
+                }
+            });
+
+            function checkPass(raw) {
+                const v = (raw || '').trim();
+                if (v.length !== 4 || !/^\d{4}$/.test(v)) return false;
+
+                const x0 = v.charCodeAt(0) ^ 37;  // '2' (50) ^ 37 = 23
+                const x1 = v.charCodeAt(1) ^ 27;  // '1' (49) ^ 27 = 42
+                const x2 = v.charCodeAt(2) ^ 119; // '2' (50) ^ 119 = 69
+                const x3 = v.charCodeAt(3) ^ 83;  // '2' (50) ^ 83 = 97
+
+                const sumCheck = (Number(v[0]) + Number(v[1]) + Number(v[2]) + Number(v[3])) === 7;
+                const numCheck = ((Number(v) * 7) - 134) === 14720;
+
+                return x0 === 23 && x1 === 42 && x2 === 69 && x3 === 97 && sumCheck && numCheck;
+            }
+
+            const authWrap = document.getElementById('auth-wrap');
+            const passInput = document.getElementById('pass-input');
+
+            let failCount = 0;
+            let blockUntil = 0;
+
+            function tryUnlock() {
+                const now = Date.now();
+                if (now < blockUntil) return;
+
+                if (checkPass(passInput.value)) {
+                    authWrap.remove();
+                    renderProposal();
+                } else {
+                    failCount++;
+                    passInput.value = '';
+                    passInput.classList.remove('shake');
+                    void passInput.offsetWidth;
+                    passInput.classList.add('shake');
+
+                    if (failCount >= 5) {
+                        blockUntil = Date.now() + 8000;
+                        failCount = 0;
+                    }
+                }
+            }
+
+            passInput.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    tryUnlock();
+                }
+            });
+
+            passInput.addEventListener('input', () => {
+                if (passInput.value.length === 4 && checkPass(passInput.value)) {
+                    tryUnlock();
+                }
+            });
+
+            function renderProposal() {
+                const stage = document.createElement('div');
+                stage.className = 'stage';
+                stage.id = 'stage';
+
+                const hud = document.createElement('div');
+                hud.className = 'top-hud';
+
+                const counter = document.createElement('div');
+                counter.className = 'no-counter';
+                counter.textContent = 'Nãos: 0';
+
+                const ole = document.createElement('div');
+                ole.className = 'ole-toast';
+                ole.textContent = 'OLEEEEE';
+
+                hud.appendChild(counter);
+                hud.appendChild(ole);
+
+                const title = document.createElement('h1');
+                title.className = 'question';
+                title.innerHTML = 'casa comigo <span>sofia</span>';
+
+                const actions = document.createElement('div');
+                actions.className = 'actions';
+
+                const btnSim = document.createElement('button');
+                btnSim.type = 'button';
+                btnSim.className = 'btn-sim';
+                btnSim.textContent = 'Sim';
+
+                const btnNao = document.createElement('button');
+                btnNao.type = 'button';
+                btnNao.className = 'btn-nao';
+                btnNao.textContent = 'Não';
+
+                actions.appendChild(btnSim);
+                actions.appendChild(btnNao);
+
+                stage.appendChild(hud);
+                stage.appendChild(title);
+                stage.appendChild(actions);
+                document.body.appendChild(stage);
+
+                let noClicks = 0;
+                let simScale = 1;
+                let oleTimer = null;
+                let moveTimer = null;
+                let isMoving = false;
+
+                function triggerOle() {
+                    ole.classList.remove('show');
+                    void ole.offsetWidth;
+                    ole.classList.add('show');
+
+                    clearTimeout(oleTimer);
+                    oleTimer = setTimeout(() => {
+                        ole.classList.remove('show');
+                    }, 750);
+                }
+
+                function getViewportSize() {
+                    const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+                    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+                    return { vw, vh };
+                }
+
+                function moveNoButton() {
+                    if (isMoving) return;
+                    isMoving = true;
+
+                    noClicks++;
+                    counter.textContent = `Nãos: ${noClicks}`;
+                    counter.classList.add('visible');
+
+                    simScale = Math.min(simScale + 0.06, 1.65);
+                    btnSim.style.transform = `scale(${simScale})`;
+
+                    triggerOle();
+
+                    const rect = btnNao.getBoundingClientRect();
+                    const w = rect.width || 84;
+                    const h = rect.height || 54;
+
+                    btnNao.style.opacity = '0';
+                    btnNao.style.transform = 'scale(0.8)';
+
+                    clearTimeout(moveTimer);
+                    moveTimer = setTimeout(() => {
+                        const { vw, vh } = getViewportSize();
+                        const padX = 16;
+                        const topSafe = 115;
+                        const bottomSafe = 24;
+
+                        const minX = padX;
+                        const maxX = Math.max(minX + 10, vw - w - padX);
+                        const minY = topSafe;
+                        const maxY = Math.max(minY + 10, vh - h - bottomSafe);
+
+                        const simRect = btnSim.getBoundingClientRect();
+                        const titleRect = title.getBoundingClientRect();
+
+                        let nextX = minX;
+                        let nextY = minY;
+                        let foundSafeSpot = false;
+
+                        for (let attempt = 0; attempt < 60; attempt++) {
+                            const candX = minX + Math.random() * (maxX - minX);
+                            const candY = minY + Math.random() * (maxY - minY);
+
+                            const candLeft = candX - 14;
+                            const candRight = candX + w + 14;
+                            const candTop = candY - 14;
+                            const candBottom = candY + h + 14;
+
+                            const hitsSim = !(
+                                candRight < simRect.left ||
+                                candLeft > simRect.right ||
+                                candBottom < simRect.top ||
+                                candTop > simRect.bottom
+                            );
+
+                            const hitsTitle = !(
+                                candRight < titleRect.left ||
+                                candLeft > titleRect.right ||
+                                candBottom < titleRect.top ||
+                                candTop > titleRect.bottom
+                            );
+
+                            if (!hitsSim && !hitsTitle) {
+                                nextX = candX;
+                                nextY = candY;
+                                foundSafeSpot = true;
+                                break;
+                            }
+                        }
+
+                        if (!foundSafeSpot) {
+                            nextX = Math.min(Math.max(minX, (vw - w) * (Math.random() > 0.5 ? 0.85 : 0.15)), maxX);
+                            nextY = Math.min(Math.max(minY, vh - h - bottomSafe - 10), maxY);
+                        }
+
+                        btnNao.style.position = 'fixed';
+                        btnNao.style.left = `${Math.round(nextX)}px`;
+                        btnNao.style.top = `${Math.round(nextY)}px`;
+                        btnNao.style.margin = '0';
+                        btnNao.style.transform = 'scale(1)';
+                        btnNao.style.opacity = '1';
+                        isMoving = false;
+                    }, 120);
+                }
+
+                let lastTouchTime = 0;
+
+                btnNao.addEventListener('touchstart', e => {
+                    e.preventDefault();
+                    lastTouchTime = Date.now();
+                    moveNoButton();
+                }, { passive: false });
+
+                btnNao.addEventListener('click', e => {
+                    e.preventDefault();
+                    if (Date.now() - lastTouchTime < 450) return;
+                    moveNoButton();
+                });
+
+                btnSim.addEventListener('click', () => {
+                    clearTimeout(oleTimer);
+                    clearTimeout(moveTimer);
+                    btnNao.remove();
+                    hud.remove();
+                    title.remove();
+                    actions.remove();
+
+                    const clickedNoBefore = noClicks > 0;
+
+                    const yayWrap = document.createElement('div');
+                    yayWrap.className = 'yay-screen';
+
+                    if (!clickedNoBefore) {
+                        const emojiEl = document.createElement('div');
+                        emojiEl.className = 'yay-emoji';
+                        emojiEl.textContent = '🥳';
+                        yayWrap.appendChild(emojiEl);
+                    }
+
+                    const yayTitle = document.createElement('div');
+                    yayTitle.className = 'yay-title';
+                    yayTitle.textContent = 'yayyyyyyyyyyyyyy';
+
+                    yayWrap.appendChild(yayTitle);
+                    stage.appendChild(yayWrap);
+
+                    if (clickedNoBefore) {
+                        launchMiddleFingers();
+                    } else {
+                        launchConfetti();
+                    }
+                });
+            }
+
+            function createCanvas() {
+                const canvas = document.createElement('canvas');
+                canvas.id = 'overlay-canvas';
+                document.body.appendChild(canvas);
+                const ctx = canvas.getContext('2d');
+
+                function resize() {
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+                    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+                    canvas.width = Math.floor(vw * dpr);
+                    canvas.height = Math.floor(vh * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    return { vw, vh };
+                }
+
+                let dims = resize();
+                window.addEventListener('resize', () => {
+                    dims = resize();
+                });
+
+                return { ctx, getDims: () => dims };
+            }
+
+            function launchMiddleFingers() {
+                const { ctx, getDims } = createCanvas();
+                const count = 90;
+
+                const items = Array.from({ length: count }, () => {
+                    const { vw, vh } = getDims();
+                    return {
+                        x: Math.random() * vw,
+                        y: Math.random() * vh - vh,
+                        size: 26 + Math.random() * 24,
+                        vy: 3.0 + Math.random() * 4.2,
+                        vx: -1.6 + Math.random() * 3.2,
+                        rot: -25 + Math.random() * 50,
+                        vRot: -5 + Math.random() * 10,
+                        phase: Math.random() * Math.PI * 2
+                    };
+                });
+
+                function draw() {
+                    const { vw, vh } = getDims();
+                    ctx.clearRect(0, 0, vw, vh);
+
+                    for (let i = 0; i < items.length; i++) {
+                        const it = items[i];
+                        it.y += it.vy;
+                        it.phase += 0.05;
+                        it.x += it.vx + Math.sin(it.phase) * 0.9;
+                        it.rot += it.vRot;
+
+                        if (it.y > vh + 40) {
+                            it.y = -36;
+                            it.x = Math.random() * vw;
+                        }
+                        if (it.x < -40) it.x = vw + 30;
+                        if (it.x > vw + 40) it.x = -30;
+
+                        ctx.save();
+                        ctx.translate(it.x, it.y);
+                        ctx.rotate((it.rot * Math.PI) / 180);
+                        ctx.font = `${Math.round(it.size)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('🖕', 0, 0);
+                        ctx.restore();
+                    }
+
+                    requestAnimationFrame(draw);
+                }
+
+                draw();
+            }
+
+            function launchConfetti() {
+                const { ctx, getDims } = createCanvas();
+                const palette = ['#f43f5e', '#fb7185', '#fda4af', '#34d399', '#fbbf24', '#60a5fa', '#c084fc', '#ffffff'];
+                const count = 220;
+
+                const particles = Array.from({ length: count }, () => {
+                    const { vw, vh } = getDims();
+                    return {
+                        x: Math.random() * vw,
+                        y: Math.random() * vh - vh,
+                        w: 6 + Math.random() * 8,
+                        h: 4 + Math.random() * 6,
+                        color: palette[Math.floor(Math.random() * palette.length)],
+                        vy: 2.8 + Math.random() * 4.2,
+                        vx: -1.8 + Math.random() * 3.6,
+                        rot: Math.random() * 360,
+                        vRot: -7 + Math.random() * 14,
+                        phase: Math.random() * Math.PI * 2
+                    };
+                });
+
+                function draw() {
+                    const { vw, vh } = getDims();
+                    ctx.clearRect(0, 0, vw, vh);
+
+                    for (let i = 0; i < particles.length; i++) {
+                        const p = particles[i];
+                        p.y += p.vy;
+                        p.phase += 0.06;
+                        p.x += p.vx + Math.sin(p.phase) * 1.1;
+                        p.rot += p.vRot;
+
+                        if (p.y > vh + 20) {
+                            p.y = -18;
+                            p.x = Math.random() * vw;
+                        }
+                        if (p.x < -20) p.x = vw + 15;
+                        if (p.x > vw + 20) p.x = -15;
+
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rot * Math.PI) / 180);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                        ctx.restore();
+                    }
+
+                    requestAnimationFrame(draw);
+                }
+
+                draw();
+            }
+        })();
+    </script>
+</body>
+</html>
